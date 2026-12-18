@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schaltung 3-Eck zu 9-Eck Â· Wurzel 9 = 3</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:#f6f3ec;--ink:#1d1b16;--mut:#6d675a;--c1:#b4532a;--c2:#2a6f8f;--c3:#6b8f2a;--line:#cfc8b8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14120e;--ink:#efe9da;--mut:#a39c8a;--c1:#e98a5c;--c2:#6fc0e0;--c3:#a5cf5c;--line:#3a3529}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif;display:flex;flex-direction:column;align-items:center;padding:20px 16px}
+h1{font-weight:400;font-size:clamp(22px,5vw,32px);margin:0 0 4px;text-align:center}
+p.s{margin:0 0 12px;color:var(--mut);text-align:center;max-width:46ch}
+svg{width:min(94vw,560px);height:auto;max-height:62vh}
+.w{stroke-width:1.4;opacity:.75}
+.row{display:flex;gap:14px;align-items:center;width:min(94vw,560px);margin-top:8px}
+input[type=range]{flex:1;accent-color:var(--c1);min-height:32px}
+button{font:inherit;font-size:15px;padding:10px 16px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+#out{font-size:22px;margin-top:10px;min-height:1.6em;text-align:center}
+</style></head><body>
+<h1>3-Eck zu 9-Eck</h1>
+<p class="s">Jede Ecke des Dreiecks schaltet drei Ecken des Neunecks. Ziehe den Regler: 9 fÃ¤llt zurÃ¼ck auf 3.</p>
+<svg viewBox="-200 -200 400 400" role="img" aria-label="Dreieck mit drei Ecken, verdrahtet mit einem Neuneck">
+  <polygon id="nona" fill="none" stroke="var(--line)" stroke-width="2"/>
+  <g id="wires"></g><g id="tri"></g><g id="pts"></g>
+</svg>
+<div class="row"><label for="t">Wurzel</label><input id="t" type="range" min="0" max="100" value="0"><button id="go" type="button">9 = 3</button></div>
+<div id="out" role="status">âˆš9 = 3 Â· 3 Ã— 3 = 9</div>
+<script>
+(()=>{
+const NS="http://www.w3.org/2000/svg",C=["var(--c1)","var(--c2)","var(--c3)"];
+const $=id=>document.getElementById(id);
+const ang=d=>d*Math.PI/180, R3=70, R9=165;
+const tri=[0,1,2].map(k=>({x:R3*Math.cos(ang(-90+120*k)),y:R3*Math.sin(ang(-90+120*k))}));
+const non=[...Array(9)].map((_,j)=>({x:R9*Math.cos(ang(-90+40*j)),y:R9*Math.sin(ang(-90+40*j)),g:j%3}));
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const wires=non.map(p=>el("line",{class:"w",stroke:C[p.g]},$("wires")));
+const pts=non.map(p=>el("circle",{r:7,fill:C[p.g]},$("pts")));
+tri.forEach((p,k)=>{el("circle",{cx:p.x,cy:p.y,r:13,fill:"var(--bg)",stroke:C[k],"stroke-width":3},$("tri"));
+ const t=el("text",{x:p.x,y:p.y+4,"text-anchor":"middle","font-size":11,fill:"var(--ink)"},$("tri"));t.textContent=")all("});
+const pos=[];
+function draw(v){
+ non.forEach((p,j)=>{const c=tri[p.g],x=p.x+(c.x*1.0-p.x)*v,y=p.y+(c.y-p.y)*v;pos[j]=[x,y];
+  pts[j].setAttribute("cx",x);pts[j].setAttribute("cy",y);
+  wires[j].setAttribute("x1",c.x);wires[j].setAttribute("y1",c.y);wires[j].setAttribute("x2",x);wires[j].setAttribute("y2",y);});
+ $("nona").setAttribute("points",pos.map(q=>q.join(",")).join(" "));
+ $("out").textContent=v>=1?"âˆš9 = 3 Â· neun Ecken, drei Wurzeln":v<=0?"âˆš9 = 3 Â· 3 Ã— 3 = 9":"9 â†’ 3 Â· "+Math.round(9-6*v)+" Ecken sichtbar";
+}
+const t=$("t");t.oninput=()=>draw(t.value/100);
+$("go").onclick=()=>{const to=+t.value<50?100:0,from=+t.value,s=performance.now();
+ const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(rm){t.value=to;draw(to/100);return}
+ (function f(n){const k=Math.min(1,(n-s)/1200);t.value=from+(to-from)*k;draw(t.value/100);if(k<1)requestAnimationFrame(f)})(s)};
+draw(0);
+})();
+</script></body></html>
